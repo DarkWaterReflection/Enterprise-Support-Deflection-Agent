@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620" font-family="ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#131a2e"/>
+      <stop offset="1" stop-color="#1a2340"/>
+    </linearGradient>
+    <linearGradient id="score" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5b8cff"/>
+      <stop offset="1" stop-color="#7c5cff"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" fill="#0b1020"/>
+
+  <!-- Top bar -->
+  <rect x="16" y="16" width="1088" height="66" rx="12" fill="url(#top)" stroke="#263255"/>
+  <text x="34" y="44" fill="#e7ecf6" font-size="16" font-weight="700">Enterprise Support Deflection Agent</text>
+  <text x="34" y="66" fill="#93a0bd" font-size="12">RAG · confidence gating · human-in-the-loop · fully observable</text>
+  <!-- KPI chips -->
+  <g font-size="10">
+    <rect x="600" y="30" width="88" height="38" rx="8" fill="#1a2340" stroke="#263255"/>
+    <text x="612" y="45" fill="#93a0bd">DEFLECTION</text><text x="612" y="62" fill="#e7ecf6" font-size="14" font-weight="700">67%</text>
+    <rect x="694" y="30" width="88" height="38" rx="8" fill="#1a2340" stroke="#263255"/>
+    <text x="706" y="45" fill="#93a0bd">ESCALATION</text><text x="706" y="62" fill="#e7ecf6" font-size="14" font-weight="700">33%</text>
+    <rect x="788" y="30" width="80" height="38" rx="8" fill="#1a2340" stroke="#263255"/>
+    <text x="800" y="45" fill="#93a0bd">$/CONV</text><text x="800" y="62" fill="#e7ecf6" font-size="14" font-weight="700">$0.0021</text>
+    <rect x="874" y="30" width="96" height="38" rx="8" fill="#1a2340" stroke="#263255"/>
+    <text x="886" y="45" fill="#93a0bd">NET $/MO</text><text x="886" y="62" fill="#34d399" font-size="14" font-weight="700">$12,480</text>
+    <rect x="976" y="30" width="112" height="38" rx="8" fill="#1a2340" stroke="#263255"/>
+    <text x="988" y="45" fill="#93a0bd">REFUND AUTO</text><text x="988" y="62" fill="#e7ecf6" font-size="14" font-weight="700">100%</text>
+  </g>
+
+  <!-- Left: chat panel -->
+  <rect x="16" y="94" width="536" height="510" rx="12" fill="#131a2e" stroke="#263255"/>
+  <text x="34" y="122" fill="#e7ecf6" font-size="14" font-weight="600">Conversation</text>
+  <line x1="16" y1="134" x2="552" y2="134" stroke="#263255"/>
+
+  <!-- user bubble -->
+  <rect x="300" y="150" width="236" height="40" rx="12" fill="#5b8cff"/>
+  <text x="318" y="175" fill="#071022" font-size="13">How long do I have to return an item?</text>
+  <!-- assistant bubble -->
+  <rect x="32" y="204" width="380" height="86" rx="12" fill="#1a2340" stroke="#263255"/>
+  <text x="46" y="228" fill="#e7ecf6" font-size="13">You may return most items within 30 days of</text>
+  <text x="46" y="246" fill="#e7ecf6" font-size="13">delivery for a full refund. [1]</text>
+  <rect x="46" y="258" width="150" height="20" rx="10" fill="#0f1730" stroke="#263255"/>
+  <text x="56" y="272" fill="#93a0bd" font-size="11">Returns · 0.82</text>
+
+  <!-- refund + approval bubble -->
+  <rect x="300" y="304" width="236" height="34" rx="12" fill="#5b8cff"/>
+  <text x="318" y="326" fill="#071022" font-size="13">Refund my order ORD-1002</text>
+
+  <rect x="32" y="352" width="504" height="150" rx="10" fill="#0f1730" stroke="#7c5cff"/>
+  <text x="48" y="378" fill="#e7ecf6" font-size="14" font-weight="700">⏸ Human approval required</text>
+  <text x="48" y="400" fill="#b9a7ff" font-size="12" font-family="monospace">issue_refund({"order_id": "ORD-1002"})</text>
+  <text x="48" y="422" fill="#93a0bd" font-size="12">The agent paused before this sensitive action.</text>
+  <text x="48" y="440" fill="#93a0bd" font-size="12">Approve to execute, or reject to escalate.</text>
+  <rect x="48" y="456" width="110" height="32" rx="8" fill="#34d399"/>
+  <text x="103" y="477" fill="#071022" font-size="13" font-weight="700" text-anchor="middle">Approve</text>
+  <rect x="168" y="456" width="150" height="32" rx="8" fill="#f87171"/>
+  <text x="243" y="477" fill="#071022" font-size="13" font-weight="700" text-anchor="middle">Reject &amp; escalate</text>
+
+  <!-- composer -->
+  <line x1="16" y1="556" x2="552" y2="556" stroke="#263255"/>
+  <rect x="32" y="568" width="420" height="26" rx="8" fill="#0f1730" stroke="#263255"/>
+  <text x="44" y="585" fill="#93a0bd" font-size="12">Ask a support question…</text>
+  <rect x="462" y="568" width="76" height="26" rx="8" fill="#5b8cff"/>
+  <text x="500" y="585" fill="#071022" font-size="12" font-weight="700" text-anchor="middle">Send</text>
+
+  <!-- Right: activity panel -->
+  <rect x="568" y="94" width="536" height="510" rx="12" fill="#131a2e" stroke="#263255"/>
+  <text x="586" y="122" fill="#e7ecf6" font-size="14" font-weight="600">Agent Activity</text>
+  <rect x="1012" y="106" width="74" height="22" rx="11" fill="#34d39926"/>
+  <text x="1049" y="121" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">deflected</text>
+  <line x1="568" y1="134" x2="1104" y2="134" stroke="#263255"/>
+
+  <!-- confidence -->
+  <text x="586" y="158" fill="#93a0bd" font-size="11" font-weight="700">CONFIDENCE GATE</text>
+  <rect x="586" y="166" width="500" height="70" rx="8" fill="#1a2340" stroke="#263255"/>
+  <text x="600" y="190" fill="#e7ecf6" font-size="15" font-weight="700">78%</text>
+  <text x="1072" y="190" fill="#93a0bd" font-size="11" text-anchor="end" font-family="monospace">answer · final</text>
+  <rect x="600" y="200" width="472" height="6" rx="3" fill="#0f1730"/>
+  <rect x="600" y="200" width="368" height="6" rx="3" fill="url(#score)"/>
+  <text x="600" y="226" fill="#93a0bd" font-size="11" font-family="monospace">retrieval 82%     coverage 100%     llm 70%</text>
+
+  <!-- retrieved docs -->
+  <text x="586" y="262" fill="#93a0bd" font-size="11" font-weight="700">RETRIEVED DOCUMENTS · 2 chunks · 4.1ms</text>
+  <rect x="586" y="270" width="500" height="60" rx="8" fill="#1a2340" stroke="#263255"/>
+  <text x="600" y="292" fill="#e7ecf6" font-size="12" font-weight="600">[1] Returns and Refunds</text>
+  <text x="1072" y="292" fill="#93a0bd" font-size="11" text-anchor="end" font-family="monospace">0.821</text>
+  <rect x="600" y="300" width="472" height="6" rx="3" fill="#0f1730"/>
+  <rect x="600" y="300" width="388" height="6" rx="3" fill="url(#score)"/>
+  <text x="600" y="322" fill="#93a0bd" font-size="11">Returns · returns.md</text>
+
+  <!-- tool calls -->
+  <text x="586" y="356" fill="#93a0bd" font-size="11" font-weight="700">TOOL CALLS</text>
+  <rect x="586" y="364" width="500" height="52" rx="8" fill="#1a2340" stroke="#263255"/>
+  <text x="600" y="386" fill="#e7ecf6" font-size="12" font-family="monospace">issue_refund</text>
+  <rect x="1030" y="372" width="44" height="20" rx="10" fill="#34d39926"/>
+  <text x="1052" y="386" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">ok</text>
+  <text x="600" y="406" fill="#93a0bd" font-size="11" font-family="monospace">{"refund_id":"REF-00001","amount":129.0}</text>
+
+  <!-- cost/latency -->
+  <text x="586" y="442" fill="#93a0bd" font-size="11" font-weight="700">COST &amp; LATENCY</text>
+  <rect x="586" y="450" width="500" height="72" rx="8" fill="#1a2340" stroke="#263255"/>
+  <text x="600" y="472" fill="#93a0bd" font-size="12">Tokens (in/out)</text><text x="1072" y="472" fill="#e7ecf6" font-size="12" text-anchor="end" font-family="monospace">642 / 88</text>
+  <text x="600" y="492" fill="#93a0bd" font-size="12">LLM cost</text><text x="1072" y="492" fill="#e7ecf6" font-size="12" text-anchor="end" font-family="monospace">$0.001180</text>
+  <text x="600" y="512" fill="#93a0bd" font-size="12">End-to-end latency</text><text x="1072" y="512" fill="#e7ecf6" font-size="12" text-anchor="end" font-family="monospace">214ms</text>
+
+  <!-- workflow mini -->
+  <text x="586" y="548" fill="#93a0bd" font-size="11" font-weight="700">WORKFLOW</text>
+  <g font-size="10">
+    <rect x="586" y="558" width="86" height="30" rx="6" fill="#0f1730" stroke="#263255"/><text x="629" y="577" fill="#e7ecf6" text-anchor="middle">Planner</text>
+    <rect x="682" y="558" width="86" height="30" rx="6" fill="#0f1730" stroke="#263255"/><text x="725" y="577" fill="#e7ecf6" text-anchor="middle">Retriever</text>
+    <rect x="778" y="558" width="96" height="30" rx="6" fill="#0f1730" stroke="#7c5cff" stroke-dasharray="4 3"/><text x="826" y="577" fill="#b9a7ff" text-anchor="middle">Approval</text>
+    <rect x="884" y="558" width="100" height="30" rx="6" fill="#0f1730" stroke="#5b8cff"/><text x="934" y="577" fill="#ffffff" text-anchor="middle">Responder</text>
+  </g>
+</svg>

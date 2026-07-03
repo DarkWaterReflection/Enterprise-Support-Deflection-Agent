@@ -84,7 +84,3 @@ hours saved, and monthly cost savings. See [`docs/ARCHITECTURE.md#kpis`](docs/AR
 - [Deployment guide](docs/DEPLOYMENT.md) — Vercel + Render/Railway + Qdrant Cloud
 - [Agent-swarm design](docs/AGENT_SWARM.md) — the 10 specialized build agents
 - [Implementation roadmap](docs/ROADMAP.md)
-
-## License
-
-MIT

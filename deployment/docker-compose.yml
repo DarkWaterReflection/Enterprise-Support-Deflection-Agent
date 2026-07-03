@@ -1,0 +1,50 @@
+# Full local stack: Qdrant + FastAPI backend + Next.js frontend.
+#
+#   docker compose -f deployment/docker-compose.yml up --build
+#
+# For backend-only development you can start just the vector DB:
+#   docker compose -f deployment/docker-compose.yml up -d qdrant
+#
+# Build context is the repo root (..) so the Dockerfiles can see all packages.
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports:
+      - "6333:6333"   # REST / gRPC
+      - "6334:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  api:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    env_file:
+      - .env
+    environment:
+      # Inside the compose network, reach Qdrant by service name.
+      QDRANT_URL: http://qdrant:6333
+      CORS_ORIGINS: http://localhost:3000
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - qdrant
+    # Self-heal if the app briefly starts before Qdrant is accepting connections.
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+    environment:
+      # Server-side calls from the Next.js app to the backend service.
+      API_BASE_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  qdrant_storage:

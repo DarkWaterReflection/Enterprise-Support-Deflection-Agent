@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Env / secrets — never bake into an image
+.env
+.env.*
+!deployment/.env.example
+
+# Frontend build artifacts (built inside web/Dockerfile)
+web/node_modules/
+web/.next/
+web/out/
+
+# Tests & docs not needed at runtime
+tests/
+docs/*.md
+
+# Local tooling
+.git/
+.github/
+.claude/
+*.md
+!README.md

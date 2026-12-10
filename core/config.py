@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------ secrets
     anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
+    # Google Gemini: used for generation when GEMINI_API_KEY is set and ANTHROPIC_API_KEY is empty.
+    gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
+    gemini_model: str = Field(default="gemini-3.5-flash-lite", alias="GEMINI_MODEL")
     qdrant_url: str = Field(default="http://localhost:6333", alias="QDRANT_URL")
     qdrant_api_key: str | None = Field(default=None, alias="QDRANT_API_KEY")
 
@@ -34,7 +37,8 @@ class Settings(BaseSettings):
     answer_effort: Literal["low", "medium", "high"] = Field(default="low", alias="ANSWER_EFFORT")
     answer_max_tokens: int = Field(default=1024, alias="ANSWER_MAX_TOKENS")
 
-    embedding_provider: Literal["openai", "local"] = Field(
+    # "fastembed" runs an open-source model (e.g. BAAI/bge-small-en-v1.5, 384-dim) locally via ONNX.
+    embedding_provider: Literal["openai", "local", "fastembed"] = Field(
         default="openai", alias="EMBEDDING_PROVIDER"
     )
     embedding_model: str = Field(default="text-embedding-3-small", alias="EMBEDDING_MODEL")
@@ -53,6 +57,10 @@ class Settings(BaseSettings):
     confidence_threshold: float = Field(default=0.55, alias="CONFIDENCE_THRESHOLD")
     # Minimum number of above-threshold chunks required to even attempt an answer.
     min_relevant_chunks: int = Field(default=1, alias="MIN_RELEVANT_CHUNKS")
+    # Model-doubt veto: if the model's own support rating is below this, abstain no matter how
+    # similar the retrieved text looks. Matches the answer prompt's contract ("if the sources do
+    # not contain the answer, set confidence below 0.3"), so retrieval can't outvote "I don't know".
+    min_llm_self_confidence: float = Field(default=0.3, alias="MIN_LLM_SELF_CONFIDENCE")
 
     abstain_message: str = Field(
         default=(

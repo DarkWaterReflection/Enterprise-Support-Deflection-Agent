@@ -39,6 +39,12 @@ _REFUND_KW = re.compile(r"\b(refund|money back|reimburse|chargeback)\b", re.IGNO
 _RETURN_KW = re.compile(r"\b(return|send back|exchange)\b", re.IGNORECASE)
 _ESCALATE_KW = re.compile(r"\b(human|agent|representative|speak to someone|real person|manager)\b", re.IGNORECASE)
 _ORDER_KW = re.compile(r"\b(order|shipment|delivery|tracking|package|status)\b", re.IGNORECASE)
+# A policy question ("How long does a refund take?") must be answered from the KB, not treated
+# as a refund request. Only applies when no order id is given.
+_QUESTION_START = re.compile(
+    r"^\s*(how|what|when|where|which|who|why|is|are|do|does|can|could|will|would|should)\b",
+    re.IGNORECASE,
+)
 
 
 def _account(state: AgentState, model: str, in_tok: int, out_tok: int) -> None:
@@ -68,6 +74,9 @@ def planner(state: AgentState) -> dict[str, Any]:
     # An explicit refund ask, OR a "return/exchange" ask that names an order, is a refund
     # request. A bare return/exchange question with no order id stays informational (RAG).
     refund = bool(_REFUND_KW.search(msg)) or (bool(_RETURN_KW.search(msg)) and order_id is not None)
+    if refund and order_id is None and _QUESTION_START.search(msg):
+        # Policy question about refunds: answer from the KB instead of asking for an order id.
+        refund = False
 
     proposed_tools: list[dict[str, Any]] = []
     proposed_action: dict[str, Any] | None = None
@@ -92,6 +101,15 @@ def planner(state: AgentState) -> dict[str, Any]:
         plan = llm.plan_tools(PLANNER_SYSTEM, msg, list_tool_specs())
         if plan.input_tokens or plan.output_tokens:
             _account(state, plan.model, plan.input_tokens, plan.output_tokens)
+        store.add_event(
+            cid,
+            "llm_plan",
+            {
+                "proposed": [c.name for c in plan.tool_calls],
+                # sensitive tools the model asked for; code never runs these from the plan
+                "blocked": [c.name for c in plan.tool_calls if c.name in SENSITIVE_TOOLS],
+            },
+        )
         for call in plan.tool_calls:
             if call.name in {"get_order_status", "check_refund_eligibility"}:
                 if not any(t["name"] == call.name for t in proposed_tools):
@@ -175,6 +193,17 @@ def decision(state: AgentState) -> dict[str, Any]:
         },
     }
     store.add_event(cid, "confidence", conf)
+
+    # Don't ask a human to approve a refund the eligibility check already rejected: answer with
+    # the reason instead. If the check itself failed, keep the approval step (fail safe).
+    if state.get("approval_required") and state.get("approved") is None:
+        elig = next(
+            (t for t in state.get("tool_results", []) if t.get("tool") == "check_refund_eligibility"),
+            None,
+        )
+        if elig and elig.get("ok") and elig.get("data", {}).get("eligible") is False:
+            store.add_event(cid, "approval_skipped", {"reason": elig["data"].get("reason")})
+            return {"confidence": conf, "approval_required": False, "proposed_action": None}
 
     if state.get("approval_required") and state.get("approved") is None:
         action = state.get("proposed_action") or {}
@@ -329,6 +358,16 @@ def responder(state: AgentState) -> dict[str, Any]:
         summary = _summarize_tool_results(results)
         if summary:
             answer = summary
+            if any(
+                x.get("tool") == "check_refund_eligibility"
+                and x.get("ok")
+                and not x.get("data", {}).get("eligible")
+                for x in results
+            ):
+                answer += (
+                    '\n\nIf you think this is wrong, reply "talk to a human" and a specialist '
+                    "will review it."
+                )
             outcome = "deflected"
         else:
             answer = settings.abstain_message
@@ -354,6 +393,8 @@ def responder(state: AgentState) -> dict[str, Any]:
             "should_answer": final.should_answer,
             "reason": final.reason,
             "llm_self_score": round(ans.confidence, 4),
+            "llm_error": ans.error,
+            "draft_answer": ans.answer,  # what the model wrote, even if the gate withheld it
             "components": {
                 "retrieval": final.retrieval_component,
                 "coverage": final.coverage_component,

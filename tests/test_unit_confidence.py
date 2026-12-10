@@ -22,3 +22,12 @@ def test_llm_low_confidence_blocks_answer():
     )
     assert a.llm_component < 0.1
     assert a.score < 0.9
+
+
+def test_model_doubt_vetoes_strong_retrieval():
+    # Regression (eval U02): similar-looking text must not outvote the model saying "not supported".
+    a = assess_confidence(
+        top_score=0.95, mean_score=0.9, n_relevant_chunks=5, llm_self_score=0.1
+    )
+    assert not a.should_answer
+    assert a.reason == "model_not_confident"

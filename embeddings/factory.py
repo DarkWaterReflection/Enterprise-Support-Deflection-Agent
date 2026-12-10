@@ -19,5 +19,9 @@ def get_embedding_provider() -> EmbeddingProvider:
             model=settings.embedding_model,
             dim=settings.embedding_dim,
         )
+    if settings.embedding_provider == "fastembed":
+        from embeddings.fastembed_provider import FastEmbedProvider
+
+        return FastEmbedProvider(model=settings.embedding_model)
     # Fallback: deterministic offline provider (tests, CI, air-gapped demos).
     return LocalEmbeddingProvider(dim=settings.embedding_dim)

@@ -61,10 +61,14 @@ def assess_confidence(
         score = 0.45 * retrieval + 0.2 * coverage + 0.35 * llm_component
 
     has_chunks = n_relevant_chunks >= settings.min_relevant_chunks
-    should_answer = has_chunks and score >= settings.confidence_threshold
+    model_doubts = llm_self_score is not None and llm_component < settings.min_llm_self_confidence
+    should_answer = has_chunks and score >= settings.confidence_threshold and not model_doubts
 
     if not has_chunks:
         reason = "no_relevant_chunks"
+    elif model_doubts:
+        # The model says the sources don't support an answer: similar-looking text can't override that.
+        reason = "model_not_confident"
     elif not should_answer:
         reason = "below_threshold"
     else:

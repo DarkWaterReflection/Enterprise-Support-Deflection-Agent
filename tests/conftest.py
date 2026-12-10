@@ -11,6 +11,7 @@ os.environ.setdefault("QDRANT_URL", ":memory:")
 os.environ.setdefault("EMBEDDING_PROVIDER", "local")
 os.environ.setdefault("ANTHROPIC_API_KEY", "")
 os.environ.setdefault("OPENAI_API_KEY", "")
+os.environ["GEMINI_API_KEY"] = ""  # tests never call a live model
 os.environ.setdefault("ENVIRONMENT", "development")
 os.environ.setdefault("CONFIDENCE_THRESHOLD", "0.30")  # local embeddings score lower
 os.environ.setdefault("SIMILARITY_THRESHOLD", "0.05")

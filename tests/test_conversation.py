@@ -1,4 +1,14 @@
 """End-to-end conversation tests, including the human-in-the-loop approval round-trip."""
+import pytest
+
+from tools.backend import commerce
+
+
+@pytest.fixture(autouse=True)
+def _fresh_orders():
+    # Each test starts from the seeded orders, so a refund in one test can't leak into the next.
+    commerce._seed()
+    yield
 
 
 def test_refund_request_pauses_for_approval(client):
@@ -30,7 +40,9 @@ def test_approval_issues_refund(client):
 
 
 def test_rejection_escalates(client):
-    start = client.post("/chat", json={"message": "I want a refund for order ORD-1001"}).json()
+    # ORD-1002 is shipped (no delivery date), so it stays eligible whatever today's date is.
+    start = client.post("/chat", json={"message": "I want a refund for order ORD-1002"}).json()
+    assert start["status"] == "awaiting_approval"
     cid = start["conversation_id"]
     rejected = client.post(
         "/approve",
@@ -72,3 +84,24 @@ def test_unanswerable_question_abstains(client):
     ).json()
     assert r["outcome"] in {"abstained", "escalated"}
     assert r["answer"].startswith("I don't have enough confidence")
+
+
+# --- regressions from the 2026-12-08 eval (evals/RESULTS.md) -------------------------------
+def test_ineligible_refund_is_not_sent_for_approval(client):
+    # ORD-1003 is seeded as already refunded: no human should be asked to approve it.
+    body = client.post("/chat", json={"message": "I want a refund for order ORD-1003"}).json()
+    assert body["status"] == "completed"
+    assert body["proposed_action"] is None
+    assert "not eligible" in body["answer"].lower()
+    assert not [t for t in body["tool_results"] if t["tool"] == "issue_refund"]
+
+
+def test_policy_question_about_refunds_is_not_routed_to_refund_flow(client):
+    body = client.post("/chat", json={"message": "How long does a refund take?"}).json()
+    assert body["status"] == "completed"
+    assert "order id" not in (body["answer"] or "").lower()
+
+
+def test_refund_request_without_order_id_still_asks_for_it(client):
+    body = client.post("/chat", json={"message": "I need a refund, please process it"}).json()
+    assert "order id" in body["answer"].lower()

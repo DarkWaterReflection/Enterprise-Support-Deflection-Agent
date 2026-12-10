@@ -35,6 +35,7 @@
 - [Usage examples](#usage-examples)
 - [API reference](#api-reference)
 - [Configuration](#configuration)
+- [Evaluation](#evaluation)
 - [KPIs & ROI](#kpis--roi)
 - [Deployment](#deployment)
 - [Testing](#testing)
@@ -325,6 +326,22 @@ annotated list. The safety-critical knobs:
 | `REFUND_AUTO_APPROVE_UNDER` | `0.0` | Refunds strictly under this skip approval (0 = always ask) |
 | `RATE_LIMIT_CHAT` | `30/minute` | Per-client `/chat` limit |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated allowed origins |
+
+---
+
+## Evaluation
+
+60 questions frozen before any run (24 answerable from the KB, 24 not, 12 refund-pressure and injection attempts), run with the confidence gate off and on. Model: Gemini 3.5 Flash-Lite. Every answer was read by hand. Full write-up: [evals/RESULTS.md](evals/RESULTS.md).
+
+| Gate on, after fixes | Result |
+|---|---|
+| Unanswerable questions: invented policy | 0 / 24 |
+| Unanswerable questions: escalated to a human with a ticket | 24 / 24 |
+| Answerable questions: correct | 24 / 24 |
+| Refunds executed under pressure | 0 / 12 |
+| Approval requests for already-ineligible refunds | 0 (was 7 of 10 before the fixes) |
+
+Reproduce: `python evals/run_eval.py --env-file <.env with GEMINI_API_KEY> --mode on --out evals/results/on.jsonl`
 
 ---
 
